@@ -110,6 +110,8 @@ class Brain:
         # Make it readable
         memory_context = "\n".join(f"ID: {memory.id} {memory.to_context()}" for memory in self.memories)
 
+        pending_count = len(self.unprocessed_history)
+        
         # Prompt the model with history, prompt, and curr memories.
         response = self.client.chat(
             model=self.model,
@@ -122,6 +124,7 @@ class Brain:
                     "role": "user",
                     "content": json.dumps({
                         "existing_memories": memory_context,
+                        "recent_context": self.history[:pending_count if pending_count  else self.history],
                         "conversation": self.unprocessed_history
                     })
                 }
